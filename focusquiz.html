@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>專注類型小測驗</title>
+<style>
+  body { margin:0; padding:0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; background:#fff7ef;}
+  .container { max-width:760px; margin:24px auto; background:#fff; border-radius:12px; box-shadow:0 6px 20px rgba(0,0,0,0.08); overflow:hidden; }
+  header { padding:20px; background:#ff7a18; color:white; }
+  header h1 { margin:0; font-size:20px; }
+  header p { margin:6px 0 0; font-size:13px; opacity:0.95;}
+  main { padding:24px; }
+  .question-number { margin-bottom:14px; color:#ff7a18; font-weight:600;}
+  .question-text { margin-top:0; }
+  .options { display:grid; gap:10px; margin-top:16px; }
+  .options button { text-align:left; padding:12px 14px; border-radius:10px; border:1px solid rgba(0,0,0,0.06); background:#fff; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.03); font-weight:700; color:#ff7a18; }
+  .footer-text { margin-top:18px; color:#666; font-size:13px; }
+  .result { text-align:center; }
+  .result h2 { color:#ff7a18; margin-bottom:8px; }
+  .result p { color:#444; line-height:1.6; }
+  .result button { margin-top:18px; padding:10px 16px; border-radius:10px; border:none; background:#ff7a18; color:white; cursor:pointer; }
+  footer { padding:12px; text-align:center; font-size:12px; color:#777; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>專注類型小測驗</h1>
+    
+  </header>
+  <main id="quiz-container">
+    <!-- 問題將由 JS 填入 -->
+  </main>
+  <footer>
+    <div>Designed for TSOP Annual Meeting</div>
+  </footer>
+</div>
+
+<script>
+const QUESTIONS = [
+  { q:"當你需要長時間專注處理任務時，你通常會怎麼做？",
+    opts:[
+      {k:"A", t:"先快速完成一半，再休息一下再繼續", type:"focus"},
+      {k:"B", t:"一口氣做完，不喜歡被打斷", type:"balance"},
+      {k:"C", t:"同時處理幾件事，避免無聊", type:"creative"}]},
+  { q:"當有人和你說話時，你的注意力最容易被什麼吸走？",
+    opts:[
+      {k:"A", t:"手機或背景聲音", type:"focus"},
+      {k:"B", t:"自己腦中突然跳出的想法", type:"balance"},
+      {k:"C", t:"幾乎不會，我能持續聽完對方", type:"creative"}]},
+  { q:"你完成一個任務最在意的是什麼？",
+    opts:[
+      {k:"A", t:"效率 —— 越快越好", type:"focus"},
+      {k:"B", t:"準確 —— 一定要零失誤", type:"balance"},
+      {k:"C", t:"過程 —— 有趣最重要", type:"creative"}]},
+  { q:"如果你有一整個下午的自由時間，你最可能做什麼？",
+    opts:[
+      {k:"A", t:"看書或研究新知", type:"focus"},
+      {k:"B", t:"嘗試新的興趣或活動", type:"balance"},
+      {k:"C", t:"做計畫、安排下一週", type:"creative"}]},
+  { q:"面對壓力時，你的反應是？",
+    opts:[
+      {k:"A", t:"越緊張越能專注", type:"focus"},
+      {k:"B", t:"會先分心逃避一下再回來", type:"balance"},
+      {k:"C", t:"需要外界提醒才能重新集中", type:"creative"}]},
+];
+
+const TYPE_DESC = {
+  focus: {title:"你是 — 專注型", desc:"你偏好穩定且目標導向的工作方式，能在需要時持續維持專注。適合需要長時間專注的臨床或學術工作。"},
+  balance: {title:"你是 — 平衡型", desc:"你善於在效率與準確之間找到平衡，靈活調整節奏，適合需要處理多面向工作的職務。"},
+  creative: {title:"你是 — 創造型", desc:"你的思路活躍、富有創意，但有時較容易被分心，適合需要發想與快速切換任務的場景。"}
+};
+
+let index=0;
+let scores={focus:0, balance:0, creative:0};
+const container = document.getElementById('quiz-container');
+
+function showQuestion(){
+  container.innerHTML = '';
+  if(index<QUESTIONS.length){
+    const qNum = document.createElement('div');
+    qNum.className = 'question-number';
+    qNum.textContent = `題目 ${index+1} / ${QUESTIONS.length}`;
+    container.appendChild(qNum);
+
+    const qText = document.createElement('h2');
+    qText.className='question-text';
+    qText.textContent = QUESTIONS[index].q;
+    container.appendChild(qText);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className='options';
+    QUESTIONS[index].opts.forEach(o=>{
+      const btn = document.createElement('button');
+      btn.textContent = `${o.k}. ${o.t}`;
+      btn.onclick = ()=>{
+        scores[o.type]++;
+        index++;
+        showQuestion();
+      };
+      optsDiv.appendChild(btn);
+    });
+    container.appendChild(optsDiv);
+
+    const footerNote = document.createElement('p');
+    footerNote.className='footer-text';
+    footerNote.textContent = '※ 本測驗僅供趣味參考。';
+    container.appendChild(footerNote);
+  }else{
+    showResult();
+  }
+}
+
+function showResult(){
+  container.innerHTML='';
+  const bestType = Object.keys(scores).reduce((a,b)=>scores[a]>=scores[b]?a:b);
+  const div = document.createElement('div');
+  div.className='result';
+  const h2 = document.createElement('h2');
+  h2.textContent = TYPE_DESC[bestType].title;
+  const p = document.createElement('p');
+  p.textContent = TYPE_DESC[bestType].desc;
+  const btn = document.createElement('button');
+  btn.textContent = '再測一次';
+  btn.onclick = ()=>{
+    index=0;
+    scores={focus:0, balance:0, creative:0};
+    showQuestion();
+  };
+  div.appendChild(h2);
+  div.appendChild(p);
+  div.appendChild(btn);
+  container.appendChild(div);
+}
+
+showQuestion();
+</script>
+</body>
+</html>
